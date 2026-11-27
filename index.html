@@ -4,154 +4,326 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Customer Win-Back Machine</title>
+<meta name="description" content="Free, offline customer win-back tool: who stopped coming back, what they were worth, and three ways to ask them back.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2l5 12 12-6-4 13 13 3-11 8 8 10-13-1 1 13-11-7-8 11-4-13-13 4 6-12-12-6 12-6-6-12 13 4 4-13z' fill='%23e8641f'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23127c7a'/%3E%3Cpath d='M26 33c4 4 9 4 13-1' stroke='%23fffaf1' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Mid-Century Modern" — atomic starbursts, boomerangs, kidney panels, retro "We miss you" ad hero. (11-27 identity rule, EP08) -->
 <style>
-  :root{
-    --ink:#22272B; --paper:#F7F5F0; --card:#FFFFFF; --line:#E3DFD6;
-    --spruce:#1F5E46; --copper:#B0622D; --red:#9E2B25; --amber:#8A6D1C;
-    --mut:#6B7075; --good:#2F6B4F;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);
-       font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
-  header{background:var(--spruce);color:#F3EFE6;padding:18px 26px;
-         display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-  header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:.2px}
-  header .sub{opacity:.85;font-size:13px}
-  #asof{margin-left:auto;font-size:13px;background:rgba(255,255,255,.12);
-        padding:4px 10px;border-radius:4px}
-  #badge{display:none;font-size:12px;background:var(--copper);color:#fff;
-         padding:3px 9px;border-radius:4px;letter-spacing:.4px}
-  main{max-width:1180px;margin:0 auto;padding:20px 26px 60px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;
-         padding:16px 18px;margin:0 0 16px}
-  .panel h2{margin:0 0 10px;font-size:15px;letter-spacing:.3px;color:var(--spruce)}
-  textarea{width:100%;height:150px;border:1px solid var(--line);border-radius:6px;
-           padding:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;
-           white-space:pre;resize:vertical;background:#FCFBF8;color:var(--ink)}
-  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  button{background:var(--spruce);color:#fff;border:0;border-radius:6px;
-         padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
-  button.ghost{background:#fff;color:var(--spruce);border:1px solid var(--spruce)}
-  button:active{transform:translateY(1px)}
-  label.set{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
-  label.set input{width:92px;border:1px solid var(--line);border-radius:5px;
-                  padding:6px 8px;font-size:14px;background:#fff;color:var(--ink)}
-  label.set input:focus{outline:2px solid var(--copper)}
-  #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-         gap:12px;margin:0 0 16px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-  .kpi .n{font-size:26px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
-  .kpi .l{font-size:12px;color:var(--mut);margin-top:2px}
-  .kpi.red .n{color:var(--red)} .kpi.amb .n{color:var(--amber)}
-  .kpi.grn .n{color:var(--good)} .kpi.cop .n{color:var(--copper)}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);
-     text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
-  td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-  tbody tr{cursor:pointer}
-  tbody tr:hover{background:#F2EFE7}
-  tr.sel{background:#EDE6D8}
-  .seg-note{font-size:12.5px;color:var(--mut);margin:-4px 0 10px}
-  #msgpanel{display:none}
-  .msg{border:1px solid var(--line);border-radius:6px;background:#FCFBF8;
-       padding:12px;margin:0 0 10px}
-  .msg h3{margin:0 0 6px;font-size:13px;color:var(--copper)}
-  .msg pre{margin:0 0 8px;white-space:pre-wrap;font:13px/1.5 inherit}
-  .copied{color:var(--good);font-size:12px;margin-left:8px}
-  #unusable li{font:12.5px/1.6 ui-monospace,Menlo,monospace}
-  #bizname{border:1px solid var(--line);border-radius:5px;padding:7px 9px;font-size:14px;
-           background:#fff;color:var(--ink);width:240px}
-  footer{max-width:1180px;margin:0 auto;padding:0 26px 40px;font-size:12px;color:var(--mut)}
-  .empty-note{color:var(--mut);font-size:13px;padding:8px 0}
-  details summary{cursor:pointer;font-size:13.5px;color:var(--spruce);font-weight:600}
+:root{
+  --bg:#f6efe2; --surface:#fffaf1; --surface-2:#f1e7d6; --ink:#1f2a2c; --mute:#566261; --dim:#86908e; --line:#e4d8c4;
+  --teal:#127c7a; --teal-deep:#0c5958; --teal-soft:#d6ece8; --tang:#c24e14; --tang-hi:#e8641f; --coral:#ef6f5e; --cream:#fff4e2;
+  --good:#1d7a4f; --good-bg:#e2f2e8; --warn:#a4520c; --warn-bg:#fbecd9; --bad:#b4342b; --bad-bg:#fbe5e1;
+  --r:16px; --shadow:0 2px 0 rgba(31,42,44,.06),0 16px 30px -18px rgba(31,42,44,.35);
+  --hf:"Futura","Futura PT","Avenir Next","Century Gothic","Trebuchet MS",system-ui,sans-serif;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --star:polygon(50% 0%,57.4% 12.7%,69.1% 3.8%,71.1% 18.4%,85.4% 14.6%,81.6% 28.9%,96.2% 30.9%,87.3% 42.6%,100% 50%,87.3% 57.4%,96.2% 69.1%,81.6% 71.1%,85.4% 85.4%,71.1% 81.6%,69.1% 96.2%,57.4% 87.3%,50% 100%,42.6% 87.3%,30.9% 96.2%,28.9% 81.6%,14.6% 85.4%,18.4% 71.1%,3.8% 69.1%,12.7% 57.4%,0% 50%,12.7% 42.6%,3.8% 30.9%,18.4% 28.9%,14.6% 14.6%,28.9% 18.4%,30.9% 3.8%,42.6% 12.7%);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1c1d; --surface:#162627; --surface-2:#1d3132; --ink:#f3eadb; --mute:#b3bcb6; --dim:#7b8985; --line:#2a3f40;
+  --teal:#4fc3bd; --teal-deep:#7fd8d2; --teal-soft:#15393a; --tang:#ff8a4c; --tang-hi:#ff8a4c; --coral:#ff8f80; --cream:#233536;
+  --good:#4fcf91; --good-bg:#10291f; --warn:#f0a65a; --warn-bg:#2e2010; --bad:#ff7a6e; --bad-bg:#331715;
+  --shadow:0 2px 0 rgba(0,0,0,.3),0 16px 30px -18px rgba(0,0,0,.75);}}
+:root[data-theme=dark]{
+  --bg:#0f1c1d; --surface:#162627; --surface-2:#1d3132; --ink:#f3eadb; --mute:#b3bcb6; --dim:#7b8985; --line:#2a3f40;
+  --teal:#4fc3bd; --teal-deep:#7fd8d2; --teal-soft:#15393a; --tang:#ff8a4c; --tang-hi:#ff8a4c; --coral:#ff8f80; --cream:#233536;
+  --good:#4fcf91; --good-bg:#10291f; --warn:#f0a65a; --warn-bg:#2e2010; --bad:#ff7a6e; --bad-bg:#331715;
+  --shadow:0 2px 0 rgba(0,0,0,.3),0 16px 30px -18px rgba(0,0,0,.75);}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+/* brand bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:3px solid var(--teal)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.logo{width:34px;height:34px;flex:none}
+.bar b{font:italic 800 17px/1 var(--hf);letter-spacing:-.01em;white-space:nowrap}
+.bar b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:480px){.bar b{font-size:15px}.bar .wrap{gap:9px}.logo{width:30px;height:30px}}
+.sp{flex:1}
+.pill{font:600 12px var(--f);color:var(--good);border:1.5px solid color-mix(in srgb,var(--good) 40%,var(--line));border-radius:999px;padding:4px 11px;white-space:nowrap}
+.lnk{color:var(--mute);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.lnk:hover{color:var(--teal)}
+.tbtn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:700 14px var(--f);cursor:pointer}
+@media(max-width:700px){.hide-s{display:none}}
+/* hero */
+.hero{position:relative;margin:26px 0 8px;padding:34px 26px 34px;background:var(--teal);color:#fff8ec;border-radius:54px 120px 60px 140px/60px 90px 70px 110px;overflow:hidden;display:grid;gap:26px;align-items:center}
+@media(min-width:900px){.hero{grid-template-columns:1.25fr 1fr;padding:44px 48px}}
+:root[data-theme=dark] .hero{background:#0c4a49}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:#0c4a49}}
+.hero .deco{position:absolute;inset:0;pointer-events:none}
+.eyebrow{font:italic 800 13px var(--hf);letter-spacing:.14em;text-transform:uppercase;color:#ffd2b3}
+h1{font:italic 900 clamp(32px,5.2vw,56px)/1.0 var(--hf);letter-spacing:-.03em;margin:12px 0 14px}
+h1 em{font-style:italic;color:#ffb48a}
+.sub{color:#e3f3ef;font-size:17px;max-width:54ch;margin:0}
+.hero > div{position:relative}
+/* the retro ad card (signature visual) */
+.ad{position:relative;justify-self:center;width:100%;max-width:380px;background:var(--cream);color:#1f2a2c;border-radius:28px 28px 120px 28px/28px 28px 80px 28px;padding:26px 24px 30px;box-shadow:10px 10px 0 #0a4644,0 30px 50px -24px rgba(0,0,0,.6);transform:rotate(-2deg)}
+:root[data-theme=dark] .ad{color:#f3eadb;box-shadow:10px 10px 0 #072e2d,0 30px 50px -24px rgba(0,0,0,.8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ad{color:#f3eadb;box-shadow:10px 10px 0 #072e2d,0 30px 50px -24px rgba(0,0,0,.8)}}
+.ad .script{font:italic 900 34px/1 var(--hf);color:var(--tang);letter-spacing:-.02em}
+.ad .tag{font:700 11px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.ad .big{font:900 clamp(30px,4vw,40px)/1.05 var(--hf);letter-spacing:-.02em;margin-top:14px;font-variant-numeric:tabular-nums}
+.ad .lbl{font-size:13.5px;color:var(--mute);margin-top:2px}
+.ad .row2{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+.ad .row2 span{font:700 12.5px var(--f);background:var(--teal-soft);color:var(--teal-deep);border-radius:999px;padding:4px 10px}
+.burst{position:absolute;right:-26px;top:-30px;width:112px;height:112px;clip-path:var(--star);background:var(--tang-hi);color:#fff;display:grid;place-items:center;text-align:center;font:italic 900 15px/1.05 var(--hf);transform:rotate(12deg);padding:20px}
+.burst #ad_count{display:block;font-size:30px;line-height:1;margin-top:2px}
+.burst small{display:block;font:800 10px var(--f);letter-spacing:.1em;text-transform:uppercase;font-style:normal}
+@media(max-width:520px){.burst{right:-10px;top:-58px;width:92px;height:92px;font-size:13px}.burst #ad_count{font-size:24px}.ad{margin-top:30px}}
+/* intake */
+.sec{margin:34px 0 12px;display:flex;align-items:center;gap:12px}
+.sec .num{flex:none;width:34px;height:34px;clip-path:var(--star);background:var(--tang-hi);color:#fff;display:grid;place-items:center;font:italic 900 15px var(--hf)}
+.sec h2{margin:0;font:italic 800 21px/1.15 var(--hf);letter-spacing:-.015em}
+.sec .n{font:700 12.5px var(--f);color:var(--teal-deep);background:var(--teal-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sec .why2{margin-left:auto;color:var(--mute);font-size:13px;text-align:right;max-width:46ch}
+@media(max-width:700px){.sec{flex-wrap:wrap}.sec .why2{margin-left:0;text-align:left;width:100%}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.intake{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.intake{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.drop{position:relative;display:flex;gap:16px;align-items:center;padding:22px;border:2.5px dashed color-mix(in srgb,var(--teal) 45%,var(--line));border-radius:26px 60px 26px 60px;background:var(--surface);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--teal-soft);border-color:var(--teal)}
+.drop.loaded{border-style:solid;border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.drop:focus-within{outline:3px solid color-mix(in srgb,var(--teal) 50%,transparent);outline-offset:3px}
+.drop .ico{flex:none;width:54px;height:54px;border-radius:50% 50% 50% 14%;background:var(--teal);color:#fff;display:grid;place-items:center}
+.drop h3{margin:0;font:italic 800 17px var(--hf)}
+.drop .hint{color:var(--mute);font-size:13.5px}
+.drop .cols{font:12px var(--m);color:var(--dim);margin-top:3px}
+.drop .state{font-weight:700;font-size:13px;color:var(--good);margin-top:4px}
+.drop .state:empty{display:none}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+details.paste{margin-top:10px}
+details.paste summary{cursor:pointer;color:var(--teal-deep);font-weight:700;font-size:13.5px}
+textarea{width:100%;height:150px;margin-top:8px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:12px/1.4 var(--m);white-space:pre;resize:vertical;background:var(--surface);color:var(--ink)}
+textarea:focus{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent)}
+.dials{padding:16px 18px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.dial{display:flex;flex-direction:column;gap:4px}
+.dial span{font-size:12.5px;color:var(--mute);font-weight:600;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end}
+.dial input{width:100%;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:700 15px var(--f);background:var(--surface-2);color:var(--ink);font-variant-numeric:tabular-nums}
+.dial input:focus{outline:3px solid color-mix(in srgb,var(--tang-hi) 45%,transparent);border-color:var(--tang-hi)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 20px;font:italic 800 15px var(--hf);cursor:pointer;transition:transform .1s,box-shadow .15s;color:var(--ink)}
+.btn.primary{background:var(--tang);color:#fff;box-shadow:4px 4px 0 color-mix(in srgb,var(--tang) 45%,#000)}
+:root[data-theme=dark] .btn.primary{color:#2a1305}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#2a1305}}
+.btn.teal{background:var(--teal);color:#fff;box-shadow:4px 4px 0 color-mix(in srgb,var(--teal) 45%,#000)}
+:root[data-theme=dark] .btn.teal{color:#04201f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.teal{color:#04201f}}
+.btn.ghost{background:var(--surface);border:1.5px solid var(--line);font-style:normal;font-family:var(--f);font-weight:700}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.note{color:var(--mute);font-size:13px}
+.msgline{display:none;margin:8px 0 0;padding:10px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:14px}
+/* results */
+.banner{display:none;gap:14px;align-items:center;border-radius:22px 60px 22px 60px;padding:16px 22px;margin:28px 0 14px;border:1.5px solid}
+.banner .ic{flex:none;width:44px;height:44px;clip-path:var(--star);display:grid;place-items:center;color:#fff;font:900 18px var(--hf)}
+.banner h2{margin:0;font:italic 800 19px var(--hf)}
+.banner p{margin:3px 0 0;color:var(--mute)}
+.banner.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)} .banner.warn .ic{background:var(--warn)} .banner.warn h2{color:var(--warn)}
+.banner.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)} .banner.good .ic{background:var(--good)} .banner.good h2{color:var(--good)}
+#asof{font:700 12.5px var(--f);color:var(--teal-deep);background:var(--teal-soft);border-radius:999px;padding:4px 12px;display:inline-block}
+#badge{display:none;font:800 11px var(--f);letter-spacing:.08em;background:var(--tang-hi);color:#fff;padding:4px 10px;border-radius:999px;margin-left:8px}
+#cards{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0}
+@media(min-width:980px){#cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kpi{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:18px 18px 44px 18px;padding:18px 16px 16px;box-shadow:var(--shadow);min-width:0;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-18px;top:-18px;width:56px;height:56px;clip-path:var(--star);background:var(--line);opacity:.8}
+.kpi .n{position:relative;font:900 clamp(22px,2.6vw,30px)/1.1 var(--hf);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .l{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
+.kpi.red .n{color:var(--bad)} .kpi.red:after{background:var(--coral);opacity:.55}
+.kpi.amb .n{color:var(--warn)} .kpi.amb:after{background:var(--tang-hi);opacity:.4}
+.kpi.cop .n{color:var(--tang)} .kpi.grn .n{color:var(--good)} .kpi.grn:after{background:var(--teal);opacity:.35}
+@media(max-width:979px){#cards .kpi:last-child{grid-column:1/-1}}
+/* most-missed cards */
+.missed{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cust{position:relative;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:20px 50px 20px 20px;padding:16px 16px 14px;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit;transition:transform .12s,border-color .12s}
+.cust:hover{transform:translateY(-2px);border-color:var(--teal)}
+.cust.sel{border-color:var(--tang-hi);outline:3px solid color-mix(in srgb,var(--tang-hi) 30%,transparent)}
+.cust .nm{font:italic 800 16px var(--hf);padding-right:60px;line-height:1.2}
+.cust .meta{font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.4}
+.cust .sb{position:absolute;right:-6px;top:-24px;width:72px;height:72px;clip-path:var(--star);background:var(--coral);color:#fff;display:grid;place-items:center;text-align:center;font:900 12px/1 var(--hf);padding:12px}
+.cust.slip .sb{background:var(--tang-hi)}
+.cust .sb small{display:block;font:700 8.5px var(--f);letter-spacing:.06em;text-transform:uppercase}
+.cust .cta{margin-top:10px;font:700 12.5px var(--f);color:var(--teal-deep)}
+/* tables */
+.tbl{overflow-x:auto;padding:6px 6px 2px}
+.seg-note{font-size:13px;color:var(--mute);margin:0 0 12px;max-width:80ch}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th{text-align:left;font:800 11.5px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:10px 12px;white-space:nowrap;border-bottom:2px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td:first-child{font-weight:700;white-space:normal;min-width:150px}
+tbody tr:last-child td{border-bottom:0}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface-2)}
+tr.sel td{background:color-mix(in srgb,var(--tang-hi) 16%,var(--surface))}
+.empty-note{color:var(--mute);font-size:13.5px;padding:12px}
+/* messages: retro postcards */
+#msgpanel{display:none}
+.msgs{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.msgs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.msg{position:relative;background:var(--cream);border:1.5px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:var(--shadow)}
+.msg:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,var(--teal) 0 18px,var(--tang-hi) 18px 36px,var(--coral) 36px 54px)}
+.msg h3{margin:4px 0 8px;font:italic 800 15px var(--hf);color:var(--tang)}
+.msg pre{margin:0 0 10px;white-space:pre-wrap;font:13.5px/1.55 var(--f)}
+.copied{color:var(--good);font-size:12.5px;margin-left:8px;font-weight:700}
+#bizname{border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:600 14px var(--f);background:var(--surface);color:var(--ink);width:260px;max-width:100%}
+.signrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.signrow label{font-size:13px;color:var(--mute);font-weight:600;display:flex;flex-direction:column;gap:4px}
+details.fold{margin-top:14px}
+details.fold summary{cursor:pointer;font:italic 800 16px var(--hf);color:var(--teal-deep);padding:10px 4px}
+#unusable{margin:0;padding:6px 18px 12px 34px}
+#unusable li{font:12.5px/1.7 var(--m);color:var(--mute)}
+#selfaudit{display:flex;flex-wrap:wrap;gap:8px;padding:14px;list-style:none;margin:0}
+#selfaudit li{font:700 12.5px var(--f);border-radius:999px;padding:6px 12px}
+#selfaudit li.ok{background:var(--good-bg);color:var(--good)} #selfaudit li.up{background:var(--bad-bg);color:var(--bad)}
+.empty{margin-top:26px;padding:46px 20px;text-align:center;color:var(--mute);border-radius:26px 80px 26px 80px}
+.empty .eb{width:70px;height:70px;margin:0 auto 12px;clip-path:var(--star);background:var(--tang-hi);opacity:.85}
+.empty b{display:block;color:var(--ink);font:italic 800 19px var(--hf);margin-bottom:4px}
+.hidden{display:none}
+footer{color:var(--dim);font-size:13px;padding:34px 0 54px;margin-top:44px;border-top:3px dotted var(--line);display:grid;gap:8px}
+footer a{color:var(--mute)}
+.fade{animation:fade .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(372deg)}}
+.burst.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:rotate(-30deg) scale(.4)}to{transform:rotate(12deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ad{transform:none}}
+@media print{.bar,.intake,.dials,.actions,footer a,.ad,.hero .deco,.signrow{display:none!important} body{background:#fff;color:#000} .hero{background:#fff!important;color:#000;border:2px solid #000;border-radius:0} .hero .sub{color:#333} .card,.kpi,.cust,.msg{box-shadow:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Customer Win-Back Machine</h1>
-  <span class="sub">who stopped coming back, what they were worth, what to send them</span>
-  <span id="badge">SAMPLE DATA — FICTIONAL</span>
-  <span id="asof">no data yet</span>
-</header>
-<main>
-  <section class="panel" id="inpanel">
-    <h2>1 · Paste your sales export</h2>
-    <textarea id="csv" spellcheck="false"
-      placeholder="Date,Customer,Email,Service,Amount&#10;2026-01-15,Jane Doe,jane@example.com,Full groom,85.00"></textarea>
-    <div class="row">
-      <button id="analyze">Analyze</button>
-      <button id="loadsample" class="ghost">Load the sample export (fictional)</button>
-      <label class="set">lapsed past (× usual gap)
-        <input id="s_lapse" type="number" step="0.1" min="1" value="2.5"></label>
-      <label class="set">slipping past (× usual gap)
-        <input id="s_slip" type="number" step="0.05" min="1" value="1.5"></label>
-      <label class="set">visits before cadence counts
-        <input id="s_minv" type="number" step="1" min="2" value="3"></label>
-      <label class="set">one-timer quiet days
-        <input id="s_onetime" type="number" step="1" min="1" value="90"></label>
-      <label class="set">assumed win-back rate %
-        <input id="s_rate" type="number" step="1" min="0" max="100" value="10"></label>
+<header class="bar"><div class="wrap">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2l5 12 12-6-4 13 13 3-11 8 8 10-13-1 1 13-11-7-8 11-4-13-13 4 6-12-12-6 12-6-6-12 13 4 4-13z" fill="#e8641f"/><circle cx="32" cy="32" r="11" fill="#127c7a"/><path d="M26 33c4 4 9 4 13-1" stroke="#fffaf1" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <b>The Customer Win-Back Machine</b><span class="pill hide-s">● runs offline · your file stays on your computer</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <svg class="deco" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-40 360 C 120 250, 260 250, 330 330 C 270 300, 140 310, -40 400 Z" fill="#0e6a68" opacity=".55"/>
+      <path d="M720 -30 C 820 60, 960 40, 1040 -20 L 1040 -60 Z" fill="#0e6a68" opacity=".6"/>
+      <g fill="#ffb48a" opacity=".55"><circle cx="560" cy="60" r="5"/><circle cx="600" cy="380" r="4"/><circle cx="90" cy="70" r="4"/></g>
+      <g stroke="#ffd2b3" stroke-width="2.5" opacity=".6" stroke-linecap="round"><path d="M520 40 l0 30 M505 55 l30 0 M509 44 l22 22 M531 44 l-22 22"/></g>
+      <ellipse cx="640" cy="330" rx="46" ry="16" fill="none" stroke="#ffb48a" stroke-width="2" opacity=".45" transform="rotate(-20 640 330)"/>
+    </svg>
+    <div>
+      <div class="eyebrow">Build It With AI · Episode 8 · free tool</div>
+      <h1>Who stopped coming back — <em>and what to send them.</em></h1>
+      <p class="sub">Drop in your sales export. Every customer is judged against their own visiting rhythm, never a fixed window — then you see who's gone quiet, who's slipping, what a year of them is worth, and three ways to ask them back. Nothing is uploaded anywhere.</p>
+    </div>
+    <div class="ad" aria-live="polite">
+      <div class="burst" id="burst"><span><small>gone quiet</small><span id="ad_count">—</span></span></div>
+      <div class="script">We miss you!</div>
+      <div class="tag">a year of regulars, gone quiet</div>
+      <div class="big" id="ad_value">$ — —</div>
+      <div class="lbl" id="ad_lbl">drop in your export to fill this in</div>
+      <div class="row2"><span id="ad_slip">slipping —</span><span id="ad_rec">if they come back —</span></div>
     </div>
   </section>
 
-  <div id="cards"></div>
-
-  <section class="panel" id="lapsedpanel" style="display:none">
-    <h2>2 · Gone quiet — regulars past their own rhythm</h2>
-    <p class="seg-note">Each customer is judged against their own visiting gap, never a fixed
-      window. Ranked by what a year of them is worth. Click a name to write the message.</p>
-    <table id="t_lapsed"><thead><tr>
-      <th>Customer</th><th>Usual gap</th><th>Last visit</th><th class="r">Quiet</th>
-      <th class="r">Visits</th><th class="r">A year of them</th></tr></thead><tbody></tbody></table>
-  </section>
-
-  <section class="panel" id="slippanel" style="display:none">
-    <h2>3 · Slipping — overdue, not gone. Reach these first.</h2>
-    <table id="t_slip"><thead><tr>
-      <th>Customer</th><th>Usual gap</th><th>Last visit</th><th class="r">Quiet</th>
-      <th class="r">Visits</th><th class="r">A year of them</th></tr></thead><tbody></tbody></table>
-  </section>
-
-  <section class="panel" id="onetimepanel" style="display:none">
-    <h2>4 · Never came back — one visit, then nothing</h2>
-    <p class="seg-note">First-timers are not “lapsed”; they never started. They get a
-      different message. Spend shown is what they spent, once — it is not multiplied
-      into a yearly anything.</p>
-    <table id="t_onetime"><thead><tr>
-      <th>Customer</th><th>Visited</th><th class="r">Quiet</th><th class="r">Spent (once)</th>
-    </tr></thead><tbody></tbody></table>
-  </section>
-
-  <section class="panel" id="msgpanel">
-    <h2>5 · The message — three ways to say it</h2>
-    <div class="row" style="margin:0 0 10px">
-      <label class="set">sign it as
-        <input id="bizname" type="text" placeholder="Your business name"></label>
-      <span id="msgwho" class="seg-note"></span>
+  <div class="sec"><span class="num">1</span><h2>Your sales export</h2><span class="why2">Date, Customer, Email, Service, Amount — YYYY-MM-DD or MM/DD/YYYY dates both work</span></div>
+  <div class="intake">
+    <div>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv,text/plain" aria-label="Choose your sales export CSV">
+        <span class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></span>
+        <span><h3>Drop your sales CSV here</h3><span class="hint">or click to choose — one row per sale</span>
+        <div class="cols">Date, Customer, Email, Service, Amount</div><div class="state" id="state"></div></span>
+      </label>
+      <details class="paste"><summary>or paste it</summary>
+        <textarea id="csv" spellcheck="false" aria-label="Paste your sales export"
+          placeholder="Date,Customer,Email,Service,Amount&#10;2026-01-15,Jane Doe,jane@example.com,Full groom,85.00"></textarea>
+      </details>
     </div>
-    <div id="msgs"></div>
-  </section>
+    <div class="card dials" aria-label="Your rules">
+      <label class="dial"><span>Lapsed past (× their usual gap)</span><input id="s_lapse" type="number" step="0.1" min="1" value="2.5"></label>
+      <label class="dial"><span>Slipping past (× their usual gap)</span><input id="s_slip" type="number" step="0.05" min="1" value="1.5"></label>
+      <label class="dial"><span>Visits before a rhythm counts</span><input id="s_minv" type="number" step="1" min="2" value="3"></label>
+      <label class="dial"><span>One-timer quiet days</span><input id="s_onetime" type="number" step="1" min="1" value="90"></label>
+      <label class="dial"><span>Assumed win-back rate %</span><input id="s_rate" type="number" step="1" min="0" max="100" value="10"></label>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="loadsample">Try the sample business</button>
+    <button class="btn teal" id="analyze">Analyze</button>
+    <span class="note">Sample: a fictional grooming studio</span>
+    <span class="sp"></span>
+    <button class="btn ghost" id="csvout" disabled>Download findings (CSV)</button>
+    <button class="btn ghost" id="print" disabled>Print / PDF</button>
+  </div>
+  <div class="msgline" id="msgline" role="status"></div>
 
-  <section class="panel" id="lowpanel" style="display:none">
-    <details><summary id="lowsum">Too new to call</summary>
-    <p class="seg-note">Not enough visits to know a rhythm, or a first-timer it is too
-      early to chase. The honest answer is “wait”, so that is the answer.</p>
-    <table id="t_low"><thead><tr>
-      <th>Customer</th><th class="r">Visits</th><th class="r">Quiet</th>
-      <th class="r">Spent</th></tr></thead><tbody></tbody></table></details>
-  </section>
+  <div class="card empty fade" id="empty"><div class="eb" aria-hidden="true"></div><b>Nobody's missing yet</b>Drop in your export, or press “Try the sample business” to see the full report on made-up data.</div>
 
-  <section class="panel" id="unupanel" style="display:none">
-    <details><summary id="unusum">Rows this report is not built on</summary>
-    <ul id="unusable"></ul></details>
-  </section>
+  <div id="out" class="hidden">
+    <div class="banner warn fade" id="banner" role="status"><div class="ic">!</div><div><h2 id="bannerh"></h2><p id="bannerp"></p></div></div>
+    <div><span id="asof">no data yet</span><span id="badge">SAMPLE DATA — FICTIONAL</span></div>
+    <div id="cards" class="fade"></div>
+
+    <section id="missedsec" style="display:none">
+      <div class="sec"><span class="num">★</span><h2>Most missed</h2><span class="n" id="n_missed"></span><span class="why2">the biggest regulars gone quiet or slipping — tap one to write the message</span></div>
+      <div class="missed fade" id="missed"></div>
+    </section>
+
+    <section id="lapsedpanel" style="display:none">
+      <div class="sec"><span class="num">2</span><h2>Gone quiet — regulars past their own rhythm</h2></div>
+      <p class="seg-note">Each customer is judged against their own visiting gap, never a fixed window. Ranked by what a year of them is worth. Click a name to write the message.</p>
+      <div class="card tbl fade"><table id="t_lapsed"><thead><tr>
+        <th>Customer</th><th>Usual gap</th><th>Last visit</th><th class="r">Quiet</th>
+        <th class="r">Visits</th><th class="r">A year of them</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="slippanel" style="display:none">
+      <div class="sec"><span class="num">3</span><h2>Slipping — overdue, not gone. Reach these first.</h2></div>
+      <div class="card tbl fade"><table id="t_slip"><thead><tr>
+        <th>Customer</th><th>Usual gap</th><th>Last visit</th><th class="r">Quiet</th>
+        <th class="r">Visits</th><th class="r">A year of them</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="onetimepanel" style="display:none">
+      <div class="sec"><span class="num">4</span><h2>Never came back — one visit, then nothing</h2></div>
+      <p class="seg-note">First-timers are not “lapsed”; they never started. They get a different message. Spend shown is what they spent, once — it is not multiplied into a yearly anything.</p>
+      <div class="card tbl fade"><table id="t_onetime"><thead><tr>
+        <th>Customer</th><th>Visited</th><th class="r">Quiet</th><th class="r">Spent (once)</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="msgpanel">
+      <div class="sec"><span class="num">5</span><h2>The message — three ways to say it</h2></div>
+      <div class="signrow">
+        <label>Sign it as<input id="bizname" type="text" placeholder="Your business name"></label>
+        <span id="msgwho" class="seg-note" style="margin:0"></span>
+      </div>
+      <div id="msgs" class="msgs"></div>
+    </section>
+
+    <section class="card" id="lowpanel" style="display:none;margin-top:22px;padding:4px 16px 10px">
+      <details class="fold"><summary id="lowsum">Too new to call</summary>
+      <p class="seg-note">Not enough visits to know a rhythm, or a first-timer it is too early to chase. The honest answer is “wait”, so that is the answer.</p>
+      <div class="tbl"><table id="t_low"><thead><tr>
+        <th>Customer</th><th class="r">Visits</th><th class="r">Quiet</th>
+        <th class="r">Spent</th></tr></thead><tbody></tbody></table></div></details>
+    </section>
+
+    <section class="card" id="unupanel" style="display:none;margin-top:14px;padding:4px 16px 4px">
+      <details class="fold"><summary id="unusum">Rows this report is not built on</summary>
+      <ul id="unusable"></ul></details>
+    </section>
+
+    <div class="sec"><span class="num">✓</span><h2>Self-audit</h2><span class="why2">re-adds the report's own numbers every run</span></div>
+    <ul class="card" id="selfaudit"></ul>
+  </div>
+
+  <footer>
+    <div>Everything stays in this page — no network, no account, nothing leaves your machine. The projection is an estimate, not a promise.</div>
+    <div>Sample data is fictional; every address in it is @example.com. Built on camera for “Build It With AI”.</div>
+    <div>Made on <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
 </main>
-<footer>
-  Everything stays in this page — no network, no account, nothing leaves your machine.
-  The projection is an estimate, not a promise. Sample data is fictional; every
-  address in it is @example.com. Built on camera for “Build It With AI”.
-</footer>
 
 <script id="sampledata" type="text/csv">Date,Customer,Email,Service,Amount
 2024-10-01,Fern Xiong,fern.xiong@example.com,Full groom,62.00
@@ -2462,7 +2634,7 @@ if (typeof window !== "undefined") {
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var report = null, selectedKey = null;
+  var report = null, selectedKey = null, lastFromSample = false;
 
   function money(n) {
     var neg = n < 0;
@@ -2489,7 +2661,13 @@ if (typeof window !== "undefined") {
   }
 
   function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function byKeyMap() {
+    var m = {};
+    report.customers.forEach(function (c) { m[c.key] = c; });
+    return m;
   }
 
   function fillTable(tbodySel, keys, byKey, cols) {
@@ -2500,18 +2678,27 @@ if (typeof window !== "undefined") {
       var tr = document.createElement("tr");
       tr.setAttribute("data-key", k);
       tr.innerHTML = cols(c);
-      tr.addEventListener("click", function () { pick(k, tr); });
+      tr.addEventListener("click", function () { pick(k); });
       tb.appendChild(tr);
     });
+  }
+
+  function msg(text) {
+    var m = $("msgline");
+    if (!text) { m.style.display = "none"; m.textContent = ""; return; }
+    m.textContent = text; m.style.display = "block";
   }
 
   function render() {
     if (!report) return;
     var t = report.totals;
-    var byKey = {};
-    report.customers.forEach(function (c) { byKey[c.key] = c; });
+    var byKey = byKeyMap();
+    $("empty").classList.add("hidden");
+    $("out").classList.remove("hidden");
+    $("csvout").disabled = $("print").disabled = false;
 
     $("asof").textContent = "as of " + report.asOf + " (newest date in the export)";
+    $("badge").style.display = lastFromSample ? "inline-block" : "none";
     $("cards").innerHTML =
       kpi("red", t.lapsedCount, "regulars gone quiet — worth " + money(t.lapsedAnnualValue) + " a year") +
       kpi("amb", t.slippingCount, "slipping — worth " + money(t.slippingAnnualValue) + " a year") +
@@ -2520,6 +2707,29 @@ if (typeof window !== "undefined") {
           "% of the gone-quiet list comes back (estimate)") +
       kpi("", t.customerCount, "customers in the file · " + t.rowsUsed + " rows used · " +
           t.activeCount + " active");
+
+    // the retro ad (signature visual) — engine totals only
+    $("ad_count").textContent = t.lapsedCount;
+    $("ad_value").textContent = money(t.lapsedAnnualValue);
+    $("ad_lbl").textContent = t.lapsedCount + " regular" + (t.lapsedCount === 1 ? "" : "s") + " past their own rhythm · as of " + report.asOf;
+    $("ad_slip").textContent = "slipping " + t.slippingCount + " · " + money(t.slippingAnnualValue);
+    $("ad_rec").textContent = "if " + report.settings.winback_rate_pct + "% return · " + money(t.projectedRecovery);
+    var b = $("burst"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+
+    // status banner — worded from the engine's own counts
+    var ban = $("banner");
+    ban.style.display = "flex";
+    if (t.lapsedCount > 0) {
+      ban.className = "banner warn fade";
+      ban.querySelector(".ic").textContent = "!";
+      $("bannerh").textContent = t.lapsedCount + " regular" + (t.lapsedCount === 1 ? " has" : "s have") + " gone quiet — worth " + money(t.lapsedAnnualValue) + " a year";
+      $("bannerp").textContent = t.slippingCount + " more are slipping (" + money(t.slippingAnnualValue) + " a year) — reach those first, while it's still a nudge.";
+    } else {
+      ban.className = "banner good fade";
+      ban.querySelector(".ic").textContent = "✓";
+      $("bannerh").textContent = "Nobody has gone quiet past their own rhythm";
+      $("bannerp").textContent = t.slippingCount + " slipping · " + t.activeCount + " active · " + t.customerCount + " customers in the file.";
+    }
 
     var rowCols = function (c) {
       return "<td>" + esc(c.name || c.email) + "</td><td>" + gapCell(c) + "</td><td>" +
@@ -2539,6 +2749,26 @@ if (typeof window !== "undefined") {
         money(c.totalSpend) + "</td>";
     });
 
+    // most-missed cards
+    var pool = report.segments.LAPSED.concat(report.segments.SLIPPING).map(function (k) { return byKey[k]; })
+      .sort(function (a, z) { return z.annualValue - a.annualValue || (a.email < z.email ? -1 : 1); }).slice(0, 8);
+    var box = $("missed"); box.textContent = "";
+    pool.forEach(function (c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cust" + (c.segment === "SLIPPING" ? " slip" : "");
+      btn.setAttribute("data-key", c.key);
+      btn.innerHTML = '<span class="sb"><span><small>' + (c.segment === "SLIPPING" ? "slipping" : "a year") + "</small>" +
+        esc(money(c.annualValue).replace(/\.\d\d$/, "")) + "</span></span>" +
+        '<div class="nm">' + esc(c.name || c.email) + "</div>" +
+        '<div class="meta">used to come ' + esc(gapCell(c)) + "<br>last in " + c.lastDate + " · quiet " + c.daysQuiet + " days · " + c.visits + " visits</div>" +
+        '<div class="cta">Write the message →</div>';
+      btn.addEventListener("click", function () { pick(c.key); });
+      box.appendChild(btn);
+    });
+    $("missedsec").style.display = pool.length ? "" : "none";
+    $("n_missed").textContent = pool.length + " of " + (report.segments.LAPSED.length + report.segments.SLIPPING.length);
+
     $("lapsedpanel").style.display = report.segments.LAPSED.length ? "" : "none";
     $("slippanel").style.display = report.segments.SLIPPING.length ? "" : "none";
     $("onetimepanel").style.display = report.segments.ONE_TIME.length ? "" : "none";
@@ -2555,17 +2785,35 @@ if (typeof window !== "undefined") {
     $("unupanel").style.display = report.unusable.length ? "" : "none";
     $("unusum").textContent = "Rows this report is not built on (" + report.unusable.length + ")";
 
-    if (selectedKey && byKey[selectedKey]) showMessages(byKey[selectedKey]);
+    // self-audit: re-adds the engine's own output, no new rules
+    var segSum = 0; Object.keys(report.segments).forEach(function (s) { segSum += report.segments[s].length; });
+    var reLapsed = 0; report.segments.LAPSED.forEach(function (k) { reLapsed += byKey[k].annualValue; });
+    var reSlip = 0; report.segments.SLIPPING.forEach(function (k) { reSlip += byKey[k].annualValue; });
+    var M = window.WBM.money;
+    var checks = [
+      ["every customer sits in exactly one group", segSum === t.customerCount],
+      ["gone-quiet value re-adds to the cent", M(reLapsed) === t.lapsedAnnualValue],
+      ["slipping value re-adds to the cent", M(reSlip) === t.slippingAnnualValue],
+      ["projection = gone-quiet value × win-back rate", M(t.lapsedAnnualValue * report.settings.winback_rate_pct / 100) === t.projectedRecovery]
+    ];
+    $("selfaudit").innerHTML = checks.map(function (c) {
+      return '<li class="' + (c[1] ? "ok" : "up") + '">' + (c[1] ? "✓ " : "✗ ") + esc(c[0]) + "</li>";
+    }).join("");
+
+    if (selectedKey && byKey[selectedKey]) { markSel(selectedKey); showMessages(byKey[selectedKey]); }
+    else { selectedKey = null; $("msgpanel").style.display = "none"; }
   }
 
-  function pick(key, tr) {
+  function markSel(key) {
+    document.querySelectorAll("tbody tr.sel, .cust.sel").forEach(function (x) { x.classList.remove("sel"); });
+    document.querySelectorAll('[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]').forEach(function (x) { x.classList.add("sel"); });
+  }
+
+  function pick(key) {
     selectedKey = key;
-    document.querySelectorAll("tbody tr.sel").forEach(function (x) { x.classList.remove("sel"); });
-    tr.classList.add("sel");
-    var byKey = {};
-    report.customers.forEach(function (c) { byKey[c.key] = c; });
-    showMessages(byKey[key]);
-    $("msgpanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    markSel(key);
+    showMessages(byKeyMap()[key]);
+    $("msgpanel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
   }
 
   function showMessages(c) {
@@ -2582,32 +2830,63 @@ if (typeof window !== "undefined") {
       d.className = "msg";
       var h = document.createElement("h3"); h.textContent = names[k];
       var pre = document.createElement("pre"); pre.textContent = m[k];
-      var b = document.createElement("button"); b.textContent = "Copy"; b.className = "ghost";
+      var b = document.createElement("button"); b.textContent = "Copy"; b.className = "btn ghost"; b.type = "button";
+      b.style.padding = "7px 14px"; b.style.fontSize = "13px";
       b.addEventListener("click", function () {
-        var ta = document.createElement("textarea");
-        ta.value = m[k]; document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta);
-        var ok = document.createElement("span"); ok.className = "copied"; ok.textContent = "copied";
-        b.after(ok); setTimeout(function () { ok.remove(); }, 1500);
+        var done = function () {
+          var ok = document.createElement("span"); ok.className = "copied"; ok.textContent = "copied";
+          b.after(ok); setTimeout(function () { ok.remove(); }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(m[k]).then(done, function () { legacyCopy(m[k]); done(); });
+        } else { legacyCopy(m[k]); done(); }
       });
       d.appendChild(h); d.appendChild(pre); d.appendChild(b);
       box.appendChild(d);
     });
   }
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function jump() {
+    if (window.innerWidth < 900) {
+      var o = $("out");
+      if (o && o.scrollIntoView) o.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+  }
 
   function analyze(fromSample) {
     var text = $("csv").value;
-    if (!text.trim()) return;
+    if (!text.trim()) { msg("Drop in (or paste) your sales export first — or press “Try the sample business”."); return; }
+    msg("");
+    lastFromSample = !!fromSample;
     report = window.WBM.buildReport(text, settings());
-    $("badge").style.display = fromSample ? "inline-block" : "none";
     render();
   }
 
-  $("analyze").addEventListener("click", function () { analyze(false); });
+  function loaded(name, text) {
+    $("state").textContent = "✓ " + name + " · " + Math.max(0, text.trim().split(/\r?\n/).length - 1) + " rows";
+    $("drop").classList.add("loaded");
+  }
+  function readFile(f) {
+    var rd = new FileReader();
+    rd.onload = function () { $("csv").value = rd.result; loaded(f.name, rd.result); analyze(false); jump(); };
+    rd.readAsText(f);
+  }
+  $("file").addEventListener("change", function (e) { var f = e.target.files[0]; if (f) readFile(f); });
+  ["dragenter", "dragover"].forEach(function (ev) { $("drop").addEventListener(ev, function (e) { e.preventDefault(); $("drop").classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { $("drop").addEventListener(ev, function (e) { e.preventDefault(); $("drop").classList.remove("over"); }); });
+  $("drop").addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readFile(f); });
+
+  $("analyze").addEventListener("click", function () { analyze(false); jump(); });
   $("loadsample").addEventListener("click", function () {
     $("csv").value = document.getElementById("sampledata").textContent.trim();
-    analyze(true);
+    loaded("sample-grooming-studio.csv", $("csv").value);
+    analyze(true); jump();
   });
   ["s_lapse", "s_slip", "s_minv", "s_onetime", "s_rate"].forEach(function (id) {
     $(id).addEventListener("change", function () {
@@ -2616,10 +2895,31 @@ if (typeof window !== "undefined") {
   });
   $("bizname").addEventListener("input", function () {
     if (selectedKey && report) {
-      var byKey = {};
-      report.customers.forEach(function (c) { byKey[c.key] = c; });
+      var byKey = byKeyMap();
       if (byKey[selectedKey]) showMessages(byKey[selectedKey]);
     }
+  });
+
+  $("csvout").addEventListener("click", function () {
+    if (!report) return;
+    var byKey = byKeyMap();
+    var rows = [["group", "customer", "email", "usual_gap", "last_visit", "days_quiet", "visits", "a_year_of_them", "spent_once"]];
+    [["gone quiet", "LAPSED"], ["slipping", "SLIPPING"], ["never came back", "ONE_TIME"]].forEach(function (g) {
+      report.segments[g[1]].forEach(function (k) {
+        var c = byKey[k];
+        rows.push([g[0], c.name, c.email, gapCell(c), c.lastDate, c.daysQuiet, c.visits,
+          g[1] === "ONE_TIME" ? "" : c.annualValue.toFixed(2), g[1] === "ONE_TIME" ? c.totalSpend.toFixed(2) : ""]);
+      });
+    });
+    report.unusable.forEach(function (u) { rows.push(["refused row", "", "", "", "", "", "", "", "row " + u.row + ": " + u.reason]); });
+    var blob = new Blob([rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n") + "\n"], { type: "text/csv" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "win-back-findings.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("print").addEventListener("click", function () { window.print(); });
+  $("theme").addEventListener("click", function () {
+    var d = document.documentElement;
+    d.dataset.theme = (d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches)) ? "light" : "dark";
   });
 
   window.WB_UI = { analyze: analyze, getReport: function () { return report; } };
